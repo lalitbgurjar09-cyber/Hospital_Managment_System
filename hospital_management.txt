@@ -1,0 +1,270 @@
+
+DROP DATABASE IF EXISTS hospital_management;
+CREATE DATABASE hospital_management;
+USE hospital_management;
+
+CREATE TABLE Patients (
+ patient_id INT AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(100) NOT NULL,
+dob DATE,
+gender VARCHAR(10),
+phone_number VARCHAR(15),
+email VARCHAR(100),
+address VARCHAR(200),
+registration_date DATE NOT NULL);
+
+CREATE TABLE Doctors (
+doctor_id INT AUTO_INCREMENT PRIMARY KEY,
+ name  VARCHAR(100) NOT NULL,
+specialization VARCHAR(50) NOT NULL,
+ phone_number VARCHAR(15),
+email VARCHAR(100),
+ available_days VARCHAR(50),
+consultation_fee DECIMAL(10,2),
+experience_years INT);
+
+CREATE TABLE Appointments (
+appointment_id INT AUTO_INCREMENT PRIMARY KEY,
+patient_id INT NOT NULL,
+doctor_id INT NOT NULL,
+appointment_date DATE NOT NULL,
+status ENUM('Scheduled','Completed','Cancelled') DEFAULT 'Scheduled',
+FOREIGN KEY (patient_id) REFERENCES Patients(patient_id),
+FOREIGN KEY (doctor_id)  REFERENCES Doctors(doctor_id));
+
+CREATE TABLE Medical_Records (
+record_id INT AUTO_INCREMENT PRIMARY KEY,
+patient_id INT NOT NULL,
+doctor_id INT NOT NULL,
+diagnosis VARCHAR(200),
+prescription VARCHAR(200),
+treatment_date DATE,
+admission_date DATE,
+discharge_date DATE,
+FOREIGN KEY (patient_id) REFERENCES Patients(patient_id),
+FOREIGN KEY (doctor_id)  REFERENCES Doctors(doctor_id));
+
+CREATE TABLE Billing (
+invoice_id     INT AUTO_INCREMENT PRIMARY KEY,
+patient_id     INT NOT NULL,
+appointment_id INT,
+amount         DECIMAL(10,2) NOT NULL,
+payment_status ENUM('Paid','Pending','Cancelled') DEFAULT 'Pending',
+payment_date   DATE,
+FOREIGN KEY (patient_id) REFERENCES Patients(patient_id),
+FOREIGN KEY (appointment_id) REFERENCES Appointments(appointment_id)
+ON DELETE SET NULL);
+
+CREATE TABLE Departments (
+department_id   INT AUTO_INCREMENT PRIMARY KEY,
+department_name VARCHAR(100) NOT NULL);
+
+CREATE TABLE Doctor_Department (
+doctor_id     INT,
+department_id INT,
+PRIMARY KEY (doctor_id, department_id),
+FOREIGN KEY (doctor_id)     REFERENCES Doctors(doctor_id),
+FOREIGN KEY (department_id) REFERENCES Departments(department_id));
+
+INSERT INTO Patients (name,dob,gender,phone_number,email,address,registration_date) VALUES
+('Amit Sharma','1990-05-12','Male','9876500001','amit@mail.com','Surat',CURDATE()-INTERVAL 2 MONTH),
+('Priya Patel','1995-08-22','Female','9876500002','priya@mail.com','Ahmedabad',CURDATE()-INTERVAL 5 MONTH),
+('Rahul Verma','1988-01-15','Male',NULL,'rahul@mail.com','Vadodara',CURDATE()-INTERVAL 8 MONTH),
+('Sneha Joshi','2000-11-30','Female','9876500004','sneha@mail.com','Rajkot',CURDATE()-INTERVAL 2 YEAR),
+('Karan Mehta','1975-03-09','Male','9876500005','karan@mail.com','Surat',CURDATE()-INTERVAL 3 YEAR),
+('Neha Singh','1999-07-18','Female',NULL,'neha@mail.com','Bharuch',CURDATE()-INTERVAL 1 MONTH),
+('Vikas Yadav','1985-09-25','Male','9876500007','vikas@mail.com','Navsari',CURDATE()-INTERVAL 10 MONTH),
+('Pooja Desai','1993-12-05','Female','9876500008','pooja@mail.com','Surat',CURDATE()-INTERVAL 20 DAY);
+
+INSERT INTO Doctors (name,specialization,phone_number,email,available_days,consultation_fee,experience_years) VALUES
+('  Dr. Mehul Shah  ','Cardiology','9000000001','mehul@hosp.com','Mon,Wed,Fri',1500,18),
+('Dr. Anita Rao','Neurology','9000000002','anita@hosp.com','Tue,Thu',1800,12),
+('Dr. Suresh Nair','Dermatology','9000000003','suresh@hosp.com','Mon,Tue',800,7),
+('Dr. Kavita Iyer','Orthopedics','9000000004','kavita@hosp.com','Wed,Sat',1200,3),
+('Dr. Rajesh Gupta','Pediatrics',NULL,'rajesh@hosp.com','Mon,Fri',700,20);
+
+INSERT INTO Departments (department_name) VALUES
+('Cardiology'),('Neurology'),('Dermatology'),('Orthopedics'),('Pediatrics');
+
+INSERT INTO Doctor_Department VALUES (1,1),(2,2),(3,3),(4,4),(5,5);
+
+INSERT INTO Appointments (patient_id,doctor_id,appointment_date,status) VALUES
+(1,1,CURDATE()-INTERVAL 40 DAY,'Completed'),
+(2,2,CURDATE()-INTERVAL 70 DAY,'Completed'),
+(3,3,CURDATE()+INTERVAL 5 DAY,'Scheduled'),
+(1,1,CURDATE()-INTERVAL 10 DAY,'Completed'),
+(4,4,CURDATE()-INTERVAL 18 MONTH,'Completed'),
+(5,5,CURDATE()-INTERVAL 8 MONTH,'Cancelled'),
+(6,3,CURDATE()-INTERVAL 15 DAY,'Completed'),
+(7,1,CURDATE()-INTERVAL 3 MONTH,'Completed'),
+(2,3,CURDATE()+INTERVAL 10 DAY,'Scheduled');
+
+INSERT INTO Medical_Records (patient_id,doctor_id,diagnosis,prescription,treatment_date,admission_date,discharge_date) VALUES
+(1,1,'Hypertension','Amlodipine',CURDATE()-INTERVAL 40 DAY,CURDATE()-INTERVAL 40 DAY,CURDATE()-INTERVAL 37 DAY),
+(1,1,'Chest pain','Aspirin',CURDATE()-INTERVAL 10 DAY,NULL,NULL),
+(1,2,'Migraine','Sumatriptan',CURDATE()-INTERVAL 90 DAY,NULL,NULL),
+(1,3,'Allergy','Cetirizine',CURDATE()-INTERVAL 120 DAY,NULL,NULL),
+(1,4,'Back pain','Ibuprofen',CURDATE()-INTERVAL 150 DAY,NULL,NULL),
+(1,1,'Follow-up','Amlodipine',CURDATE()-INTERVAL 5 DAY,NULL,NULL),
+(2,2,'Migraine','Sumatriptan',CURDATE()-INTERVAL 70 DAY,CURDATE()-INTERVAL 70 DAY,CURDATE()-INTERVAL 68 DAY),
+(2,3,'Acne','Clindamycin',CURDATE()-INTERVAL 30 DAY,NULL,NULL),
+(2,2,'Follow-up','Rest',CURDATE()-INTERVAL 20 DAY,NULL,NULL),
+(6,3,'Eczema','Moisturizer',CURDATE()-INTERVAL 15 DAY,NULL,NULL),
+(7,1,'High BP','Losartan',CURDATE()-INTERVAL 3 MONTH,NULL,NULL);
+
+INSERT INTO Billing (patient_id,appointment_id,amount,payment_status,payment_date) VALUES
+(1,1,5000,'Paid',CURDATE()-INTERVAL 40 DAY),
+(2,2,3500,'Paid',CURDATE()-INTERVAL 70 DAY),
+(1,4,1500,'Paid',CURDATE()-INTERVAL 10 DAY),
+(4,5,2200,'Paid',CURDATE()-INTERVAL 18 MONTH),
+(6,7,800,'Pending',NULL),
+(7,8,4000,'Paid',CURDATE()-INTERVAL 3 MONTH);
+
+UPDATE Patients SET address = 'Mumbai' WHERE patient_id = 1;
+
+DELETE FROM Appointments
+WHERE status = 'Cancelled' AND appointment_date < CURDATE() - INTERVAL 6 MONTH;
+
+SELECT * FROM Patients WHERE registration_date >= CURDATE() - INTERVAL 1 YEAR;
+
+SELECT p.patient_id, p.name, SUM(b.amount) AS total_paid
+FROM Patients p JOIN Billing b ON p.patient_id = b.patient_id
+WHERE b.payment_status = 'Paid'
+GROUP BY p.patient_id, p.name
+HAVING SUM(b.amount) > 0
+ORDER BY total_paid DESC
+LIMIT 5;
+
+SELECT * FROM Doctors WHERE consultation_fee > 1000;
+
+SELECT * FROM Appointments WHERE status = 'Scheduled' AND doctor_id = 3;
+
+SELECT * FROM Doctors
+WHERE specialization = 'Cardiology' OR specialization = 'Neurology';
+
+SELECT * FROM Patients
+WHERE patient_id NOT IN (
+    SELECT patient_id FROM Appointments
+    WHERE status = 'Completed'
+      AND appointment_date >= CURDATE() - INTERVAL 1 YEAR);
+
+SELECT * FROM Doctors ORDER BY specialization;
+
+SELECT d.doctor_id, d.name, COUNT(DISTINCT a.patient_id) AS total_patients
+FROM Doctors d LEFT JOIN Appointments a ON d.doctor_id = a.doctor_id
+GROUP BY d.doctor_id, d.name;
+
+SELECT dp.department_name, COALESCE(SUM(b.amount),0) AS revenue
+FROM Departments dp
+LEFT JOIN Doctor_Department dd ON dp.department_id = dd.department_id
+LEFT JOIN Appointments a ON dd.doctor_id = a.doctor_id
+LEFT JOIN Billing b ON a.appointment_id = b.appointment_id
+ AND b.payment_status = 'Paid'
+GROUP BY dp.department_id, dp.department_name;
+
+SELECT SUM(amount) AS total_revenue FROM Billing WHERE payment_status = 'Paid';
+
+SELECT d.name, COUNT(*) AS visits
+FROM Doctors d JOIN Appointments a ON d.doctor_id = a.doctor_id
+WHERE a.status = 'Completed'
+GROUP BY d.doctor_id, d.name
+ORDER BY visits DESC
+LIMIT 1;
+
+SELECT ROUND(AVG(consultation_fee),2) AS average_fee,
+MAX(consultation_fee) AS highest_fee,
+MIN(consultation_fee) AS lowest_fee
+FROM Doctors;
+
+SELECT d.name, dp.department_name
+FROM Doctors d
+INNER JOIN Doctor_Department dd ON d.doctor_id = dd.doctor_id
+INNER JOIN Departments dp ON dd.department_id = dp.department_id;
+
+SELECT DISTINCT p.patient_id, p.name
+FROM Patients p
+LEFT JOIN Appointments a ON p.patient_id = a.patient_id
+WHERE a.status = 'Completed';
+
+SELECT a.*
+FROM Billing b
+RIGHT JOIN Appointments a ON b.appointment_id = a.appointment_id
+                         AND b.payment_status = 'Paid'
+WHERE b.invoice_id IS NULL;
+
+SELECT p.patient_id, p.name
+FROM Patients p LEFT JOIN Appointments a ON p.patient_id = a.patient_id
+WHERE a.appointment_id IS NULL
+UNION
+SELECT p.patient_id, p.name
+FROM Patients p RIGHT JOIN Appointments a ON p.patient_id = a.patient_id
+WHERE a.appointment_id IS NULL;
+
+SELECT * FROM Doctors
+WHERE doctor_id IN (
+    SELECT doctor_id FROM Appointments
+    GROUP BY doctor_id
+    HAVING COUNT(DISTINCT patient_id) > 50);
+
+SELECT * FROM Patients
+WHERE patient_id = (
+    SELECT patient_id FROM Billing
+    WHERE payment_status = 'Paid'
+    GROUP BY patient_id
+    ORDER BY SUM(amount) DESC
+    LIMIT 1);
+
+SELECT * FROM Appointments
+WHERE doctor_id IN (SELECT doctor_id FROM Doctors WHERE specialization = 'Dermatology');
+
+SELECT YEAR(appointment_date) AS yr, MONTH(appointment_date) AS mon,COUNT(*) AS visits
+FROM Appointments
+WHERE status = 'Completed'
+GROUP BY yr, mon
+ORDER BY yr, mon;
+
+SELECT record_id, patient_id,DATEDIFF(discharge_date, admission_date) AS stay_days
+FROM Medical_Records
+WHERE admission_date IS NOT NULL AND discharge_date IS NOT NULL;
+
+SELECT record_id, DATE_FORMAT(treatment_date,'%d-%m-%Y') AS treatment_date
+FROM Medical_Records;
+
+SELECT UPPER(name) AS patient_name FROM Patients;
+
+SELECT TRIM(name) AS doctor_name FROM Doctors;
+
+SELECT name, COALESCE(NULLIF(TRIM(phone_number),''),'Not Available') AS phone FROM Patients;
+
+SELECT d.name, COUNT(DISTINCT m.patient_id) AS patients_treated, RANK() OVER (ORDER BY COUNT(DISTINCT m.patient_id) DESC) AS doctor_rankFROM Doctors d
+LEFT JOIN Medical_Records m ON d.doctor_id = m.doctor_id
+GROUP BY d.doctor_id, d.name;
+
+SELECT month, revenue, SUM(revenue) OVER (ORDER BY month) AS cumulative_revenue
+FROM ( SELECT DATE_FORMAT(payment_date,'%Y-%m') AS month, SUM(amount) AS revenue
+ FROM Billing WHERE payment_status = 'Paid'
+ GROUP BY DATE_FORMAT(payment_date,'%Y-%m')
+) AS monthly;
+
+SELECT appointment_id, appointment_date,
+       COUNT(*) OVER (ORDER BY appointment_date, appointment_id) AS running_total
+FROM Appointments;
+
+SELECT p.patient_id, p.name,
+       COUNT(m.record_id) AS total_records,
+       CASE
+           WHEN COUNT(m.record_id) > 5 THEN 'High'
+           WHEN COUNT(m.record_id) >= 3 THEN 'Medium'
+           ELSE 'Low'
+       END AS Patient_Risk_Level
+FROM Patients p
+LEFT JOIN Medical_Records m ON p.patient_id = m.patient_id
+GROUP BY p.patient_id, p.name;
+
+SELECT TRIM(name) AS doctor_name, experience_years,
+       CASE
+           WHEN experience_years > 15 THEN 'Senior'
+           WHEN experience_years >= 5 THEN 'Mid-Level'
+           ELSE 'Junior'
+       END AS category
+FROM Doctors;
